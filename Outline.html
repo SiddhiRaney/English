@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>VocabIQ — IELTS Vocabulary App</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #161a22;
+    --card: #1e2330;
+    --border: #2a3044;
+    --accent: #f0c040;
+    --accent2: #5b8dee;
+    --green: #3ecf8e;
+    --red: #f26b6b;
+    --text: #eef1f8;
+    --muted: #7a86a1;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; min-height: 100vh; }
+
+  .header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 28px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .logo { font-family: 'Playfair Display', serif; font-size: 1.4rem; color: var(--accent); letter-spacing: 1px; }
+  .logo span { color: var(--text); }
+  .streak-badge {
+    display: flex; align-items: center; gap: 6px;
+    background: linear-gradient(135deg, #ff6b35, #f0c040);
+    color: #000; font-weight: 700; font-size: 0.9rem;
+    padding: 6px 14px; border-radius: 30px;
+    cursor: pointer; transition: transform 0.2s;
+  }
+  .streak-badge:hover { transform: scale(1.05); }
+
+  .main { max-width: 800px; margin: 0 auto; padding: 32px 20px; }
+
+  .word-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px 30px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .word-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+  }
+  .word-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 10px; }
+  .word-main { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--accent); }
+  .word-phonetic { font-size: 1rem; color: var(--muted); font-style: italic; margin-top: 2px; }
+  .word-type {
+    background: var(--border); color: var(--accent2); font-size: 0.75rem;
+    font-weight: 600; padding: 4px 10px; border-radius: 20px; letter-spacing: 0.5px;
+    text-transform: uppercase; margin-top: 6px;
+  }
+  .word-definition { font-size: 1rem; color: var(--text); margin: 14px 0 10px; line-height: 1.6; }
+  .word-ielts-band {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 0.8rem; color: var(--green); font-weight: 600;
+    background: rgba(62,207,142,0.1); padding: 4px 10px; border-radius: 20px;
+  }
+
+  .sentence-box {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px 18px; margin-top: 16px;
+  }
+  .sentence-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; margin-bottom: 8px; }
+  .sentence-text { font-size: 0.95rem; line-height: 1.7; color: var(--text); }
+  .sentence-highlight { color: var(--accent); font-weight: 600; }
+
+  .ai-area {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .ai-label { font-size: 0.78rem; color: var(--accent2); font-weight: 600; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+  .ai-label::before { content: '✦'; }
+  .ai-messages { min-height: 80px; max-height: 260px; overflow-y: auto; margin-bottom: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .ai-msg {
+    padding: 10px 14px; border-radius: 10px; font-size: 0.9rem; line-height: 1.6;
+  }
+  .ai-msg.assistant { background: var(--surface); border: 1px solid var(--border); }
+  .ai-msg.user { background: rgba(91,141,238,0.15); border: 1px solid rgba(91,141,238,0.3); text-align: right; }
+  .ai-msg.loading { color: var(--muted); font-style: italic; }
+  .ai-input-row { display: flex; gap: 10px; }
+  .ai-input {
+    flex: 1; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 14px; color: var(--text);
+    font-family: 'DM Sans', sans-serif; font-size: 0.9rem; outline: none;
+    transition: border-color 0.2s;
+  }
+  .ai-input:focus { border-color: var(--accent2); }
+  .ai-send {
+    background: var(--accent2); color: #fff; border: none;
+    border-radius: 10px; padding: 10px 18px; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 0.9rem;
+    transition: all 0.2s;
+  }
+  .ai-send:hover { background: #4a7de0; transform: translateY(-1px); }
+  .ai-send:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  .quick-prompts { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .qp-btn {
+    background: var(--surface); border: 1px solid var(--border);
+    color: var(--muted); font-size: 0.78rem; padding: 5px 12px;
+    border-radius: 20px; cursor: pointer; transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .qp-btn:hover { border-color: var(--accent2); color: var(--text); }
+
+  .quiz-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 24px;
+  }
+  .quiz-q { font-size: 1rem; margin-bottom: 16px; color: var(--text); line-height: 1.6; }
+  .quiz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .quiz-opt {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 16px; cursor: pointer;
+    font-size: 0.9rem; transition: all 0.2s; color: var(--text);
+    font-family: 'DM Sans', sans-serif; text-align: left;
+  }
+  .quiz-opt:hover { border-color: var(--accent2); }
+  .quiz-opt.correct { border-color: var(--green); background: rgba(62,207,142,0.1); color: var(--green); }
+  .quiz-opt.wrong { border-color: var(--red); background: rgba(242,107,107,0.1); color: var(--red); }
+
+  .controls { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+  .btn {
+    padding: 10px 22px; border-radius: 10px; border: none;
+    font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 0.9rem;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .btn-primary { background: var(--accent); color: #000; }
+  .btn-primary:hover { background: #e0b030; transform: translateY(-1px); }
+  .btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:hover { border-color: var(--accent2); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none !important; }
+
+  .progress-row { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+  .progress-bar-wrap { flex: 1; height: 6px; background: var(--border); border-radius: 10px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 10px; transition: width 0.4s ease; }
+  .progress-label { font-size: 0.8rem; color: var(--muted); white-space: nowrap; }
+
+  .stats-row { display: flex; gap: 12px; margin-bottom: 24px; }
+  .stat-chip {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 16px; text-align: center; flex: 1;
+  }
+  .stat-num { font-family: 'Playfair Display', serif; font-size: 1.4rem; color: var(--accent); }
+  .stat-lbl { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
+
+  .tabs { display: flex; gap: 4px; background: var(--surface); border-radius: 12px; padding: 4px; margin-bottom: 24px; border: 1px solid var(--border); }
+  .tab {
+    flex: 1; padding: 8px; border-radius: 8px; border: none;
+    background: transparent; color: var(--muted);
+    font-family: 'DM Sans', sans-serif; font-size: 0.85rem; font-weight: 500;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .tab.active { background: var(--card); color: var(--text); box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
+
+  .hidden { display: none !important; }
+
+  .version-banner {
+    background: linear-gradient(135deg, rgba(240,192,64,0.12), rgba(91,141,238,0.12));
+    border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px 18px; margin-bottom: 24px;
+    display: flex; align-items: center; gap: 10px; font-size: 0.85rem;
+  }
+  .vb-badge {
+    background: var(--accent); color: #000; font-weight: 700;
+    font-size: 0.7rem; padding: 2px 8px; border-radius: 20px; white-space: nowrap;
+  }
+
+  /* API Key Setup */
+  .api-setup {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px; margin-bottom: 20px;
+  }
+  .api-setup h3 { font-size: 0.9rem; color: var(--accent2); margin-bottom: 8px; }
+  .api-setup p { font-size: 0.82rem; color: var(--muted); margin-bottom: 12px; line-height: 1.5; }
+  .api-input-row { display: flex; gap: 10px; }
+  .api-key-input {
+    flex: 1; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 9px 14px; color: var(--text);
+    font-family: 'DM Sans', sans-serif; font-size: 0.85rem; outline: none;
+  }
+  .api-key-input:focus { border-color: var(--accent2); }
+
+  @media (max-width: 520px) {
+    .quiz-options { grid-template-columns: 1fr; }
+    .stats-row { flex-wrap: wrap; }
+    .header { flex-wrap: wrap; gap: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">Vocab<span>IQ</span></div>
+  <div style="display:flex;align-items:center;gap:12px;">
+    <div class="streak-badge" id="streakBadge">🔥 <span id="streakCount">0</span> day streak</div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="version-banner">
+    <span class="vb-badge">AI VERSION</span>
+    <span style="color:var(--muted)">Powered by Claude — ask anything about this word, get pronunciation tips, IELTS usage advice & more.</span>
+  </div>
+
+  <!-- API KEY SETUP (needed when running standalone outside claude.ai) -->
+  <div class="api-setup" id="apiSetup">
+    <h3>🔑 Anthropic API Key (for standalone use)</h3>
+    <p>Running outside Claude.ai? Enter your Anthropic API key to enable the AI Tutor. Leave blank if using inside claude.ai — it works automatically there.</p>
+    <div class="api-input-row">
+      <input class="api-key-input" id="apiKeyInput" type="password" placeholder="sk-ant-..." />
+      <button class="btn btn-primary" onclick="saveApiKey()">Save Key</button>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-chip"><div class="stat-num" id="learnedCount">0</div><div class="stat-lbl">Learned</div></div>
+    <div class="stat-chip"><div class="stat-num" id="correctCount">0</div><div class="stat-lbl">Correct</div></div>
+    <div class="stat-chip"><div class="stat-num" id="totalCount">0</div><div class="stat-lbl">Attempts</div></div>
+    <div class="stat-chip"><div class="stat-num" id="accuracyCount">—</div><div class="stat-lbl">Accuracy</div></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('learn')">📖 Learn</button>
+    <button class="tab" onclick="switchTab('quiz')">🧠 Quiz</button>
+  </div>
+
+  <!-- LEARN TAB -->
+  <div id="learnTab">
+    <div class="progress-row">
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressBar" style="width:0%"></div></div>
+      <div class="progress-label" id="progressLabel">0 / 10</div>
+    </div>
+
+    <div class="word-card" id="wordCard">
+      <div class="word-top">
+        <div>
+          <div class="word-main" id="wordText">—</div>
+          <div class="word-phonetic" id="wordPhonetic"></div>
+        </div>
+        <div>
+          <div class="word-type" id="wordType"></div>
+        </div>
+      </div>
+      <div class="word-definition" id="wordDef">Press "New Word" to start learning!</div>
+      <span class="word-ielts-band" id="wordBand"></span>
+      <div class="sentence-box" id="sentenceBox" style="display:none">
+        <div class="sentence-label">Example sentence</div>
+        <div class="sentence-text" id="sentenceText"></div>
+      </div>
+    </div>
+
+    <!-- AI TUTOR -->
+    <div class="ai-area">
+      <div class="ai-label">AI Tutor — ask about this word</div>
+      <div class="quick-prompts">
+        <button class="qp-btn" onclick="quickPrompt('How do I pronounce this word? Break it down syllable by syllable.')">🔊 Pronunciation</button>
+        <button class="qp-btn" onclick="quickPrompt('Give me 3 IELTS-style sentences using this word.')">✍️ More sentences</button>
+        <button class="qp-btn" onclick="quickPrompt('What are synonyms and antonyms of this word for IELTS writing?')">🔄 Synonyms</button>
+        <button class="qp-btn" onclick="quickPrompt('What common mistakes do IELTS students make with this word?')">⚠️ Common mistakes</button>
+        <button class="qp-btn" onclick="quickPrompt('What IELTS band score does using this word correctly demonstrate?')">🎯 Band score tip</button>
+      </div>
+      <div class="ai-messages" id="aiMessages">
+        <div class="ai-msg assistant">👋 Hi! Load a word and I'll help you master it — pronunciation, usage, IELTS tips, anything!</div>
+      </div>
+      <div class="ai-input-row">
+        <input class="ai-input" id="aiInput" type="text" placeholder="Ask about this word..." onkeydown="if(event.key==='Enter')sendAI()"/>
+        <button class="ai-send" id="aiSendBtn" onclick="sendAI()">Ask →</button>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="btn btn-primary" id="newWordBtn" onclick="loadNewWord()">New Word ✦</button>
+      <button class="btn btn-secondary" id="markLearnedBtn" onclick="markLearned()" disabled>Mark as Learned ✓</button>
+    </div>
+  </div>
+
+  <!-- QUIZ TAB -->
+  <div id="quizTab" class="hidden">
+    <div class="quiz-card" id="quizCard">
+      <div style="color:var(--muted);font-size:0.9rem">Press "Start Quiz" to test your vocabulary!</div>
+    </div>
+    <div class="controls" style="margin-top:16px">
+      <button class="btn btn-primary" onclick="startQuiz()">Start Quiz ⚡</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const vocab = [
+  { word: "Meticulous", phonetic: "/məˈtɪk.jʊ.ləs/", type: "Adjective", def: "Showing great attention to detail; very careful and precise.", band: "Band 7+", sentence: "The researcher was __meticulous__ in documenting every step of the experiment." },
+  { word: "Pragmatic", phonetic: "/præɡˈmæt.ɪk/", type: "Adjective", def: "Dealing with things in a practical, realistic way rather than following fixed theories.", band: "Band 7+", sentence: "A __pragmatic__ approach to education focuses on skills that are immediately useful." },
+  { word: "Proliferate", phonetic: "/prəˈlɪf.ər.eɪt/", type: "Verb", def: "To increase rapidly in number or spread quickly.", band: "Band 8+", sentence: "Social media platforms have __proliferated__ dramatically over the past decade." },
+  { word: "Exacerbate", phonetic: "/ɪɡˈzæs.ər.beɪt/", type: "Verb", def: "To make a problem, bad situation, or negative feeling worse.", band: "Band 7+", sentence: "Deforestation can __exacerbate__ the effects of climate change significantly." },
+  { word: "Unequivocal", phonetic: "/ˌʌn.ɪˈkwɪv.ə.kəl/", type: "Adjective", def: "Leaving no doubt; expressing something clearly without ambiguity.", band: "Band 8+", sentence: "The evidence against pollution was __unequivocal__ and could not be denied." },
+  { word: "Ambiguous", phonetic: "/æmˈbɪɡ.ju.əs/", type: "Adjective", def: "Having more than one possible meaning; not clear or decided.", band: "Band 6+", sentence: "The new policy was __ambiguous__ and left employees confused about expectations." },
+  { word: "Substantial", phonetic: "/səbˈstæn.ʃəl/", type: "Adjective", def: "Of considerable importance, size, or value.", band: "Band 6+", sentence: "There has been __substantial__ growth in renewable energy investment worldwide." },
+  { word: "Inevitably", phonetic: "/ɪnˈev.ɪ.tə.bli/", type: "Adverb", def: "As is certain to happen; in a way that cannot be avoided.", band: "Band 7+", sentence: "If emissions continue at this rate, temperatures will __inevitably__ rise further." },
+  { word: "Detrimental", phonetic: "/ˌdet.rɪˈmen.tl/", type: "Adjective", def: "Tending to cause harm; harmful or damaging.", band: "Band 7+", sentence: "Excessive screen time can be __detrimental__ to children's development." },
+  { word: "Mitigate", phonetic: "/ˈmɪt.ɪ.ɡeɪt/", type: "Verb", def: "To make something less severe, serious, or painful.", band: "Band 7+", sentence: "Governments must act swiftly to __mitigate__ the risks of economic recession." },
+];
+
+let currentWord = null;
+let learnedWords = JSON.parse(localStorage.getItem('viq_learned') || '[]');
+let streak = parseInt(localStorage.getItem('viq_streak') || '0');
+let lastDate = localStorage.getItem('viq_lastdate') || '';
+let correct = parseInt(localStorage.getItem('viq_correct') || '0');
+let total = parseInt(localStorage.getItem('viq_total') || '0');
+let quizWord = null;
+let quizAnswered = false;
+let conversationHistory = [];
+let apiKey = localStorage.getItem('viq_apikey') || '';
+
+function saveApiKey() {
+  apiKey = document.getElementById('apiKeyInput').value.trim();
+  if (apiKey) {
+    localStorage.setItem('viq_apikey', apiKey);
+    document.getElementById('apiSetup').style.display = 'none';
+    alert('API key saved!');
+  }
+}
+
+function init() {
+  checkStreak();
+  updateStats();
+  updateProgress();
+  if (apiKey) document.getElementById('apiSetup').style.display = 'none';
+}
+
+function checkStreak() {
+  const today = new Date().toDateString();
+  if (lastDate !== today) {
+    const yesterday = new Date(); yesterday.setDate(yesterday.getDate()-1);
+    if (lastDate !== yesterday.toDateString()) streak = 0;
+  }
+  document.getElementById('streakCount').textContent = streak;
+}
+
+function bumpStreak() {
+  const today = new Date().toDateString();
+  if (lastDate !== today) {
+    streak++;
+    lastDate = today;
+    localStorage.setItem('viq_streak', streak);
+    localStorage.setItem('viq_lastdate', lastDate);
+    document.getElementById('streakCount').textContent = streak;
+  }
+}
+
+function updateStats() {
+  document.getElementById('learnedCount').textContent = learnedWords.length;
+  document.getElementById('correctCount').textContent = correct;
+  document.getElementById('totalCount').textContent = total;
+  document.getElementById('accuracyCount').textContent = total > 0 ? Math.round(correct/total*100)+'%' : '—';
+}
+
+function updateProgress() {
+  const pct = Math.round(learnedWords.length / vocab.length * 100);
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = learnedWords.length + ' / ' + vocab.length;
+}
+
+function loadNewWord() {
+  const remaining = vocab.filter(v => !learnedWords.includes(v.word));
+  const pool = remaining.length > 0 ? remaining : vocab;
+  currentWord = pool[Math.floor(Math.random() * pool.length)];
+
+  document.getElementById('wordText').textContent = currentWord.word;
+  document.getElementById('wordPhonetic').textContent = currentWord.phonetic;
+  document.getElementById('wordType').textContent = currentWord.type;
+  document.getElementById('wordDef').textContent = currentWord.def;
+  document.getElementById('wordBand').textContent = '🎯 ' + currentWord.band;
+
+  const html = currentWord.sentence.replace(/__(.+?)__/g, '<span class="sentence-highlight">$1</span>');
+  document.getElementById('sentenceText').innerHTML = html;
+  document.getElementById('sentenceBox').style.display = 'block';
+  document.getElementById('markLearnedBtn').disabled = learnedWords.includes(currentWord.word);
+
+  conversationHistory = [];
+  const msgs = document.getElementById('aiMessages');
+  msgs.innerHTML = `<div class="ai-msg assistant">New word loaded: <strong>${currentWord.word}</strong> ${currentWord.phonetic}. Ask me anything about it!</div>`;
+}
+
+function markLearned() {
+  if (!currentWord || learnedWords.includes(currentWord.word)) return;
+  learnedWords.push(currentWord.word);
+  localStorage.setItem('viq_learned', JSON.stringify(learnedWords));
+  bumpStreak();
+  document.getElementById('markLearnedBtn').disabled = true;
+  updateStats();
+  updateProgress();
+  const msgs = document.getElementById('aiMessages');
+  msgs.innerHTML += `<div class="ai-msg assistant">🎉 You've marked <strong>${currentWord.word}</strong> as learned. ${learnedWords.length} words mastered!</div>`;
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function quickPrompt(text) {
+  document.getElementById('aiInput').value = text;
+  sendAI();
+}
+
+async function sendAI() {
+  const input = document.getElementById('aiInput');
+  const userMsg = input.value.trim();
+  if (!userMsg) return;
+  if (!currentWord) { appendMsg('assistant', '⚠️ Please load a word first!'); return; }
+
+  input.value = '';
+  appendMsg('user', userMsg);
+  const loadingEl = appendMsg('loading', '✦ Thinking...');
+  const sendBtn = document.getElementById('aiSendBtn');
+  sendBtn.disabled = true;
+
+  const systemPrompt = `You are an expert IELTS English tutor specializing in vocabulary. The student is currently studying the word: "${currentWord.word}" (${currentWord.phonetic}) — ${currentWord.type}. Definition: ${currentWord.def}. Example: ${currentWord.sentence.replace(/__/g,'')}. Provide clear, encouraging, IELTS-focused guidance. Keep responses concise (3-5 sentences max).`;
+
+  conversationHistory.push({ role: 'user', content: userMsg });
+
+  try {
+    const headers = { 'Content-Type': 'application/json' };
+    if (apiKey) headers['x-api-key'] = apiKey;
+
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: systemPrompt,
+        messages: conversationHistory
+      })
+    });
+    const data = await res.json();
+    const reply = data.content?.[0]?.text || 'Sorry, could not get a response.';
+    conversationHistory.push({ role: 'assistant', content: reply });
+    loadingEl.remove();
+    appendMsg('assistant', reply);
+  } catch(e) {
+    loadingEl.remove();
+    appendMsg('assistant', '⚠️ Could not connect to AI. Check your API key or connection.');
+  }
+  sendBtn.disabled = false;
+}
+
+function appendMsg(role, text) {
+  const msgs = document.getElementById('aiMessages');
+  const el = document.createElement('div');
+  el.className = 'ai-msg ' + role;
+  el.textContent = text;
+  msgs.appendChild(el);
+  msgs.scrollTop = msgs.scrollHeight;
+  return el;
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', (i===0&&tab==='learn')||(i===1&&tab==='quiz')));
+  document.getElementById('learnTab').classList.toggle('hidden', tab !== 'learn');
+  document.getElementById('quizTab').classList.toggle('hidden', tab !== 'quiz');
+}
+
+function startQuiz() {
+  quizAnswered = false;
+  quizWord = vocab[Math.floor(Math.random() * vocab.length)];
+  const wrongs = vocab.filter(v => v.word !== quizWord.word).sort(() => Math.random()-0.5).slice(0,3);
+  const options = [...wrongs, quizWord].sort(() => Math.random()-0.5);
+
+  const qc = document.getElementById('quizCard');
+  qc.innerHTML = `
+    <div class="quiz-q">Which word means: <strong>"${quizWord.def}"</strong></div>
+    <div class="quiz-options">
+      ${options.map(o => `<button class="quiz-opt" onclick="answerQuiz('${o.word}', this)">${o.word}<br><small style="color:var(--muted)">${o.phonetic}</small></button>`).join('')}
+    </div>
+    <div id="quizFeedback" style="margin-top:14px;font-size:0.9rem;"></div>
+  `;
+}
+
+function answerQuiz(word, btn) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+  total++;
+  const allBtns = document.querySelectorAll('.quiz-opt');
+  allBtns.forEach(b => {
+    if (b === btn) b.classList.add(word === quizWord.word ? 'correct' : 'wrong');
+    if (b.textContent.trim().startsWith(quizWord.word)) b.classList.add('correct');
+  });
+  const fb = document.getElementById('quizFeedback');
+  if (word === quizWord.word) {
+    correct++;
+    bumpStreak();
+    fb.innerHTML = `<span style="color:var(--green)">✓ Correct! "${quizWord.word}" — ${quizWord.def}</span>`;
+  } else {
+    fb.innerHTML = `<span style="color:var(--red)">✗ The answer was <strong>${quizWord.word}</strong>.</span>`;
+  }
+  localStorage.setItem('viq_correct', correct);
+  localStorage.setItem('viq_total', total);
+  updateStats();
+  setTimeout(startQuiz, 1800);
+}
+
+init();
+</script>
+</body>
+</html>
