@@ -1,0 +1,122 @@
+[
+  {
+    "word": "Meticulous",
+    "phonetic": "/məˈtɪk.jʊ.ləs/",
+    "type": "Adjective",
+    "def": "Showing great attention to detail; very careful and precise.",
+    "band": "Band 7+",
+    "sentence": "The researcher was __meticulous__ in documenting every step of the experiment."
+  },
+  {
+    "word": "Pragmatic",
+    "phonetic": "/præɡˈmæt.ɪk/",
+    "type": "Adjective",
+    "def": "Dealing with things in a practical and realistic way rather than relying on theory.",
+    "band": "Band 7+",
+    "sentence": "A __pragmatic__ approach to education focuses on skills useful in real life."
+  },
+  {
+    "word": "Proliferate",
+    "phonetic": "/prəˈlɪf.ər.eɪt/",
+    "type": "Verb",
+    "def": "To increase rapidly in number or spread quickly.",
+    "band": "Band 8+",
+    "sentence": "Online platforms have __proliferated__ dramatically over the past decade."
+  },
+  {
+    "word": "Exacerbate",
+    "phonetic": "/ɪɡˈzæs.ər.beɪt/",
+    "type": "Verb",
+    "def": "To make a bad situation worse.",
+    "band": "Band 7+",
+    "sentence": "Ignoring pollution will only __exacerbate__ environmental problems."
+  },
+  {
+    "word": "Mitigate",
+    "phonetic": "/ˈmɪt.ɪ.ɡeɪt/",
+    "type": "Verb",
+    "def": "To make something less severe or serious.",
+    "band": "Band 7+",
+    "sentence": "Governments must act quickly to __mitigate__ climate risks."
+  },
+  {
+    "word": "Ambiguous",
+    "phonetic": "/æmˈbɪɡ.ju.əs/",
+    "type": "Adjective",
+    "def": "Having more than one meaning or unclear interpretation.",
+    "band": "Band 6+",
+    "sentence": "The instructions were __ambiguous__ and confused the students."
+  },
+  {
+    "word": "Detrimental",
+    "phonetic": "/ˌdet.rɪˈmen.təl/",
+    "type": "Adjective",
+    "def": "Causing harm or damage.",
+    "band": "Band 7+",
+    "sentence": "Too much screen time can be __detrimental__ to mental health."
+  },
+  {
+    "word": "Substantial",
+    "phonetic": "/səbˈstæn.ʃəl/",
+    "type": "Adjective",
+    "def": "Of considerable importance, size, or value.",
+    "band": "Band 6+",
+    "sentence": "There has been __substantial__ growth in renewable energy investments."
+  },
+  {
+    "word": "Inevitable",
+    "phonetic": "/ɪnˈev.ɪ.tə.bəl/",
+    "type": "Adjective",
+    "def": "Certain to happen and impossible to avoid.",
+    "band": "Band 7+",
+    "sentence": "Technological change is __inevitable__ in modern societies."
+  },
+  {
+    "word": "Sustainable",
+    "phonetic": "/səˈsteɪ.nə.bəl/",
+    "type": "Adjective",
+    "def": "Able to be maintained without harming the environment.",
+    "band": "Band 7+",
+    "sentence": "Countries are focusing on __sustainable__ energy solutions."
+  },
+  {
+    "word": "Constrain",
+    "phonetic": "/kənˈstreɪn/",
+    "type": "Verb",
+    "def": "To limit or restrict something.",
+    "band": "Band 7+",
+    "sentence": "Budget limitations can __constrain__ educational development."
+  },
+  {
+    "word": "Viable",
+    "phonetic": "/ˈvaɪ.ə.bəl/",
+    "type": "Adjective",
+    "def": "Capable of working successfully.",
+    "band": "Band 7+",
+    "sentence": "Solar power is becoming a __viable__ alternative energy source."
+  },
+  {
+    "word": "Diverse",
+    "phonetic": "/daɪˈvɜːs/",
+    "type": "Adjective",
+    "def": "Showing a great deal of variety.",
+    "band": "Band 6+",
+    "sentence": "Large cities often have __diverse__ cultures and traditions."
+  },
+  {
+    "word": "Controversial",
+    "phonetic": "/ˌkɒn.trəˈvɜː.ʃəl/",
+    "type": "Adjective",
+    "def": "Causing disagreement or public debate.",
+    "band": "Band 7+",
+    "sentence": "The new policy became highly __controversial__ among citizens."
+  },
+  {
+    "word": "Advocate",
+    "phonetic": "/ˈæd.və.keɪt/",
+    "type": "Verb",
+    "def": "To publicly support or recommend something.",
+    "band": "Band 7+",
+    "sentence": "Many scientists __advocate__ stronger climate policies."
+  }
+]
